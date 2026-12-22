@@ -1,0 +1,746 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101010">
+
+
+<!-- Browser Tab Icon -->
+<link rel="icon" type="image/svg+xml"
+href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101010'/%3E%3Cpath d='M12 36l5-13q2-5 7-5h16q5 0 7 5l5 13v13H12z' fill='%2320b76b'/%3E%3Cpath d='M19 31l4-9h18l4 9z' fill='%23101010'/%3E%3Ccircle cx='21' cy='45' r='5' fill='%23fff'/%3E%3Ccircle cx='43' cy='45' r='5' fill='%23fff'/%3E%3Cpath d='M34 27l-6 10h6l-2 9 9-13h-7z' fill='%23fff'/%3E%3C/svg%3E">
+
+
+<title>BYD EV Charging Calculator</title>
+
+<style>
+:root {
+    --black: #101010;
+    --dark: #1c1c1c;
+    --gray: #303030;
+    --light: #eeeeee;
+    --green: #20b76b;
+    --muted: #aaaaaa;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 18px;
+    font-family: Arial, sans-serif;
+    background: var(--black);
+    color: var(--light);
+}
+
+.container {
+    max-width: 480px;
+    margin: auto;
+    padding: 23px;
+    background: var(--dark);
+    border: 1px solid #383838;
+    border-radius: 20px;
+    box-shadow: 0 8px 30px #0008;
+}
+
+/* HEADER */
+
+.header {
+    text-align: center;
+    padding: 10px 0 22px;
+}
+
+.logo-container {
+    display: inline-block;
+    background: #ffffff;
+    padding: 8px 15px;
+    border-radius: 12px;
+    margin-bottom: 15px;
+}
+
+.logo {
+    width: 190px;
+    max-width: 100%;
+    height: auto;
+    display: block;
+}
+
+h1 {
+    margin: 5px 0;
+    font-size: 23px;
+}
+
+.subtitle {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* LIVE CLOCK */
+
+.clock {
+    background: #292929;
+    padding: 13px;
+    border-radius: 12px;
+    text-align: center;
+    margin-bottom: 22px;
+}
+
+.clock-label {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.clock-time {
+    font-size: 25px;
+    font-weight: bold;
+    color: var(--green);
+    margin-top: 5px;
+}
+
+.clock-date {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+/* SECTION */
+
+.section-title {
+    font-size: 15px;
+    font-weight: bold;
+    margin-top: 23px;
+    padding-bottom: 9px;
+    border-bottom: 1px solid #444;
+}
+
+/* INPUTS */
+
+label {
+    display: block;
+    margin-top: 16px;
+    margin-bottom: 7px;
+    font-size: 13px;
+    color: #ddd;
+    font-weight: bold;
+}
+
+input, select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #484848;
+    border-radius: 9px;
+    background: #292929;
+    color: white;
+    font-size: 16px;
+    outline: none;
+    transition: 0.2s;
+}
+
+input:focus, select:focus {
+    border-color: var(--green);
+}
+
+/* HIGHLIGHT CURRENT BATTERY FIELD */
+
+.current-label {
+    color: var(--green);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.current-label::before {
+    content: "●";
+    font-size: 10px;
+}
+
+.current-input {
+    border: 2px solid var(--green) !important;
+    background: #1c3328 !important;
+    box-shadow: 0 0 10px rgba(32, 183, 107, 0.25);
+    font-weight: bold;
+}
+
+.current-input:focus {
+    box-shadow: 0 0 15px rgba(32, 183, 107, 0.5);
+}
+
+.current-hint {
+    font-size: 11px;
+    color: var(--green);
+    margin-top: 6px;
+}
+
+/* BUTTON */
+
+button {
+    width: 100%;
+    margin-top: 23px;
+    padding: 15px;
+    border: none;
+    border-radius: 10px;
+    background: var(--green);
+    color: #07180e;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #32ce80;
+}
+
+/* RESULTS */
+
+.results {
+    display: none;
+    margin-top: 25px;
+    padding: 18px;
+    background: #292929;
+    border: 1px solid #414141;
+    border-radius: 13px;
+}
+
+.results h3 {
+    margin-top: 0;
+    color: var(--green);
+}
+
+.result-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #414141;
+    font-size: 13px;
+}
+
+.result-value {
+    font-weight: bold;
+    color: white;
+    text-align: right;
+}
+
+/* FINISH TIME */
+
+.finish-box {
+    background: #193c2b;
+    padding: 17px;
+    border-radius: 10px;
+    margin-top: 18px;
+    text-align: center;
+}
+
+.finish-box small {
+    color: #b9e5cd;
+}
+
+.finish-time {
+    font-size: 26px;
+    color: var(--green);
+    font-weight: bold;
+    margin-top: 7px;
+}
+
+/* COST */
+
+.cost-box {
+    background: #e3f6eb;
+    padding: 18px;
+    border-radius: 10px;
+    margin-top: 14px;
+    text-align: center;
+    color: #164b30;
+}
+
+.cost-box h2 {
+    margin: 8px 0;
+    font-size: 27px;
+}
+
+.error {
+    color: #ff7777;
+    font-size: 13px;
+    margin-top: 12px;
+}
+
+.note {
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.6;
+    margin-top: 20px;
+}
+
+.footer {
+    text-align: center;
+    color: #777;
+    font-size: 11px;
+    margin-top: 20px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- HEADER -->
+
+    <div class="header">
+
+        <div class="logo-container">
+            <img
+                class="logo"
+                src="3d-silver-byd-car-logo-hd-png-14.webp"
+                alt="BYD Silver Logo"
+            >
+        </div>
+
+        <h1>EV CHARGING CALCULATOR</h1>
+
+        <p class="subtitle">
+            Smart charging time & cost estimator
+        </p>
+
+    </div>
+
+    <!-- LIVE CLOCK -->
+
+    <div class="clock">
+
+        <div class="clock-label">
+            CURRENT LOCAL TIME - SRI LANKA
+        </div>
+
+        <div class="clock-time" id="liveClock">
+            --:--:--
+        </div>
+
+        <div class="clock-date" id="liveDate">
+            Loading date...
+        </div>
+
+    </div>
+
+    <!-- BATTERY INFORMATION -->
+
+    <div class="section-title">
+        🔋 BATTERY INFORMATION
+    </div>
+
+    <label>Battery Capacity (kWh)</label>
+
+    <input
+        type="number"
+        id="capacity"
+        value="51"
+        min="0.01"
+        step="any"
+    >
+
+    <!-- HIGHLIGHTED CURRENT BATTERY -->
+
+    <label class="current-label">
+        Current Battery (%)
+    </label>
+
+    <input
+        type="number"
+        id="current"
+        class="current-input"
+        value="32"
+        min="0"
+        max="100"
+        placeholder="Enter current battery %"
+    >
+
+    <div class="current-hint">
+        ● Enter your vehicle's current battery percentage
+    </div>
+
+    <label>Target Battery (%)</label>
+
+    <input
+        type="number"
+        id="target"
+        value="80"
+        min="0"
+        max="100"
+    >
+
+    <!-- CHARGING STATION -->
+
+    <div class="section-title">
+        ⚡ CHARGING STATION
+    </div>
+
+    <label>Select Charging Speed</label>
+
+    <select id="charger">
+        <option value="7">Normal Charger - 7 kW</option>
+        <option value="30" selected>Fast Charger - 30 kW</option>
+    </select>
+
+    <!-- ELECTRICITY SETTINGS -->
+
+    <div class="section-title">
+        💰 ELECTRICITY SETTINGS
+    </div>
+
+    <label>Electricity Price (LKR / kWh)</label>
+
+    <input
+        type="number"
+        id="price"
+        value="48"
+        min="0"
+        step="any"
+    >
+
+    <label>Charging Efficiency (%)</label>
+
+    <input
+        type="number"
+        id="efficiency"
+        value="90"
+        min="1"
+        max="100"
+    >
+
+    <!-- CHARGING TIME -->
+
+    <div class="section-title">
+        🕒 CHARGING TIME
+    </div>
+
+    <label>Charging Start Time</label>
+
+    <input
+        type="time"
+        id="startTime"
+    >
+
+    <button onclick="calculate()">
+        CALCULATE CHARGING
+    </button>
+
+    <p id="error" class="error"></p>
+
+    <!-- RESULTS -->
+
+    <div class="results" id="results">
+
+        <h3>⚡ CHARGING SUMMARY</h3>
+
+        <div class="result-item">
+            <span>Starting Battery</span>
+            <span class="result-value" id="startBattery"></span>
+        </div>
+
+        <div class="result-item">
+            <span>Target Battery</span>
+            <span class="result-value" id="targetBattery"></span>
+        </div>
+
+        <div class="result-item">
+            <span>Battery Increase</span>
+            <span class="result-value" id="increase"></span>
+        </div>
+
+        <div class="result-item">
+            <span>Charging Power</span>
+            <span class="result-value" id="power"></span>
+        </div>
+
+        <div class="result-item">
+            <span>Energy Stored</span>
+            <span class="result-value" id="storedEnergy"></span>
+        </div>
+
+        <div class="result-item">
+            <span>Electricity Consumed</span>
+            <span class="result-value" id="energy"></span>
+        </div>
+
+        <div class="result-item">
+            <span>Charging Efficiency</span>
+            <span class="result-value" id="eff"></span>
+        </div>
+
+        <div class="result-item">
+            <span>Charging Duration</span>
+            <span class="result-value" id="duration"></span>
+        </div>
+
+        <div class="result-item">
+            <span>Charging Start</span>
+            <span class="result-value" id="start"></span>
+        </div>
+
+        <div class="finish-box">
+
+            <small>ESTIMATED FINISHING TIME</small>
+
+            <div class="finish-time" id="finish"></div>
+
+        </div>
+
+        <div class="cost-box">
+
+            <div>TOTAL CHARGING COST</div>
+
+            <h2 id="cost"></h2>
+
+            <small id="calculation"></small>
+
+        </div>
+
+    </div>
+
+    <p class="note">
+        Estimates assume constant charging power and
+        selected charging efficiency. Actual results may
+        vary depending on vehicle charging limits,
+        battery temperature and charger performance.
+    </p>
+
+    <div class="footer">
+        BYD EV CHARGING CALCULATOR • PERSONAL USE
+    </div>
+
+</div>
+
+<script>
+
+// LIVE CLOCK - SRI LANKA TIME
+
+function updateClock() {
+
+    const now = new Date();
+
+    const options = {
+        timeZone: "Asia/Colombo",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true
+    };
+
+    document.getElementById("liveClock").textContent =
+        now.toLocaleTimeString("en-US", options);
+
+    document.getElementById("liveDate").textContent =
+        now.toLocaleDateString("en-GB", {
+            timeZone: "Asia/Colombo",
+            weekday: "long",
+            day: "2-digit",
+            month: "long",
+            year: "numeric"
+        });
+
+}
+
+updateClock();
+
+setInterval(updateClock, 1000);
+
+
+// SET CURRENT TIME AS DEFAULT START TIME
+
+function setCurrentStartTime() {
+
+    const now = new Date();
+
+    const time = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Colombo",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23"
+    }).format(now);
+
+    document.getElementById("startTime").value = time;
+
+}
+
+setCurrentStartTime();
+
+
+// CHARGING CALCULATION
+
+function calculate() {
+
+    const capacity = Number(
+        document.getElementById("capacity").value
+    );
+
+    const current = Number(
+        document.getElementById("current").value
+    );
+
+    const target = Number(
+        document.getElementById("target").value
+    );
+
+    const power = Number(
+        document.getElementById("charger").value
+    );
+
+    const price = Number(
+        document.getElementById("price").value
+    );
+
+    const efficiency = Number(
+        document.getElementById("efficiency").value
+    );
+
+    const startTime =
+        document.getElementById("startTime").value;
+
+    const error = document.getElementById("error");
+
+    const results = document.getElementById("results");
+
+    error.textContent = "";
+
+    results.style.display = "none";
+
+    // VALIDATION
+
+    if (
+        !Number.isFinite(capacity) || capacity <= 0 ||
+        !Number.isFinite(current) ||
+        current < 0 || current > 100 ||
+        !Number.isFinite(target) ||
+        target <= current || target > 100 ||
+        !Number.isFinite(price) || price < 0 ||
+        !Number.isFinite(efficiency) ||
+        efficiency <= 0 || efficiency > 100 ||
+        !startTime
+    ) {
+
+        error.textContent =
+            "Please enter valid charging information.";
+
+        return;
+    }
+
+    // STEP 1: BATTERY PERCENTAGE INCREASE
+
+    const percentage = target - current;
+
+    // STEP 2: ENERGY STORED IN BATTERY
+
+    const storedEnergy =
+        capacity * percentage / 100;
+
+    // STEP 3: ELECTRICITY CONSUMED FROM SUPPLY
+
+    const energy =
+        storedEnergy / (efficiency / 100);
+
+    // STEP 4: CHARGING DURATION
+
+    const hours = energy / power;
+
+    const totalMinutes = Math.ceil(hours * 60);
+
+    const fullHours = Math.floor(totalMinutes / 60);
+
+    const remainingMinutes = totalMinutes % 60;
+
+    // STEP 5: FINISHING TIME
+
+    const [startHour, startMinute] =
+        startTime.split(":").map(Number);
+
+    const startTotalMinutes =
+        startHour * 60 + startMinute;
+
+    const finishTotalMinutes =
+        startTotalMinutes + totalMinutes;
+
+    const finishHour =
+        Math.floor((finishTotalMinutes % 1440) / 60);
+
+    const finishMinute =
+        finishTotalMinutes % 60;
+
+    const daysLater =
+        Math.floor(finishTotalMinutes / 1440);
+
+    const finishTime =
+        String(finishHour).padStart(2, "0") +
+        ":" +
+        String(finishMinute).padStart(2, "0");
+
+    const dayLabel =
+        daysLater === 0 ? "Today" :
+        daysLater === 1 ? "Tomorrow" :
+        daysLater + " days later";
+
+    // STEP 6: CHARGING COST
+
+    const totalCost = energy * price;
+
+    // STEP 7: DISPLAY RESULTS
+
+    document.getElementById("startBattery").textContent =
+        current + "%";
+
+    document.getElementById("targetBattery").textContent =
+        target + "%";
+
+    document.getElementById("increase").textContent =
+        percentage + "%";
+
+    document.getElementById("power").textContent =
+        power + " kW";
+
+    document.getElementById("storedEnergy").textContent =
+        storedEnergy.toFixed(2) + " kWh";
+
+    document.getElementById("energy").textContent =
+        energy.toFixed(2) + " kWh";
+
+    document.getElementById("eff").textContent =
+        efficiency + "%";
+
+    document.getElementById("duration").textContent =
+        fullHours + " hours " +
+        remainingMinutes + " minutes";
+
+    document.getElementById("start").textContent =
+        startTime;
+
+    document.getElementById("finish").textContent =
+        finishTime + " • " + dayLabel;
+
+    document.getElementById("cost").textContent =
+        "LKR " +
+        totalCost.toLocaleString("en-US", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+
+    document.getElementById("calculation").textContent =
+        energy.toFixed(2) +
+        " kWh × LKR " + price;
+
+    results.style.display = "block";
+
+}
+
+// AUTOMATIC INITIAL CALCULATION
+
+calculate();
+
+</script>
+
+</body>
+</html>
